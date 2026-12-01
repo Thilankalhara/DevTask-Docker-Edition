@@ -51,7 +51,7 @@ Set `FRONTEND_PORT` in `.env` to use a different local port.
 
 ### Publish the dashboard on GitHub Pages
 
-The AutoDeploy workflow can publish the static frontend to GitHub Pages whenever changes are pushed to `main`. In the repository, open **Settings → Pages**, set **Source** to **GitHub Actions**, and push to `main`. The deployment will appear in the **Actions** tab.
+The AutoDeploy workflow can publish the static frontend to GitHub Pages whenever changes are pushed to `main`. In the repository, open **Settings → Pages**, set **Source** to **GitHub Actions**, and push to `main`. The deployment will appear in the **Actions** tab. If Pages was enabled after an earlier run failed, use **Actions → AutoDeploy CI/CD → Run workflow** and select `main` to deploy without another code change.
 
 The project site URL is <https://thilankalhara.github.io/DevTask-Docker-Edition/>. GitHub Pages hosts only the static dashboard; it does not run the Node.js API or Docker containers. The API health indicator will therefore be unavailable on Pages. Run the full application locally with Docker Compose, or host the backend separately if you need the API online.
 
