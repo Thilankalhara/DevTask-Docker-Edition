@@ -106,6 +106,7 @@ export default function App() {
       try {
         const response = await fetch(
           `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/actions/runs?per_page=5`,
+          { cache: 'no-store' },
         );
         if (!response.ok) {
           if (response.status === 404) throw new Error('Repository not found or it is private.');
