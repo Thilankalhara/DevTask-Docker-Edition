@@ -136,6 +136,21 @@ a { color: inherit; text-decoration: none; }
 .repository-form button:hover { background: rgb(112 168 255 / 18%); }
 .actions-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 11px; color: #8fb6ff; font-size: 9px; }
 .actions-link:hover { color: #c1d8ff; }
+.workflow-runs { margin-top: 15px; }
+.workflow-runs-heading { display: flex; align-items: center; justify-content: space-between; color: #b9c5dc; font-size: 10px; }
+.workflow-runs-heading button { padding: 4px 7px; border: 1px solid rgb(112 168 255 / 22%); border-radius: 5px; background: rgb(112 168 255 / 8%); color: #aacaff; font-size: 8px; }
+.workflow-runs-heading button:disabled { cursor: wait; opacity: .6; }
+.workflow-runs-message { margin: 9px 0 0; color: #8994ab; font-size: 9px; line-height: 1.6; }
+.workflow-runs-error { color: #ff9da2; }
+.workflow-run-list { margin: 8px 0 0; padding: 0; list-style: none; }
+.workflow-run-list li { border-top: 1px solid rgb(170 184 218 / 8%); }
+.workflow-run { display: grid; grid-template-columns: 75px minmax(0, 1fr); gap: 4px 8px; padding: 9px 0; }
+.workflow-run-status { align-self: start; color: #aab8d2; font-family: 'DM Mono', monospace; font-size: 8px; text-transform: capitalize; }
+.workflow-run-status.status-success { color: var(--green); }
+.workflow-run-status.status-failure, .workflow-run-status.status-timed-out { color: #ff9a9f; }
+.workflow-run-status.status-queued, .workflow-run-status.status-in-progress { color: #f0c77b; }
+.workflow-run-title { overflow: hidden; color: #cfd7e7; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.workflow-run-meta { grid-column: 2; overflow: hidden; color: #77829a; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
 
 .notice { margin: 14px 0 0; padding: 10px 12px; border: 1px solid rgb(99 227 171 / 17%); border-radius: 7px; background: rgb(99 227 171 / 6%); color: #a6e9c7; font-size: 10px; }
 .notice-error { border-color: rgb(255 119 126 / 20%); background: rgb(255 119 126 / 7%); color: #ff9da2; }

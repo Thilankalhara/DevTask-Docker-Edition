@@ -9,7 +9,7 @@ AutoDeploy demonstrates an end-to-end delivery pipeline for a Dockerized Node.js
 - **Container integration checks:** GitHub Actions builds and starts the Compose stack, then smoke-tests the dashboard and API.
 - **GHCR publishing:** successful releases publish backend and frontend images tagged with the commit SHA, `latest`, or a version tag.
 - **One-command local deployment:** a PowerShell helper builds the stack, waits for health checks, and verifies the API.
-- **GitHub Actions shortcut:** save an `owner/repository` in the dashboard to open the repository's real workflow runs.
+- **Live workflow runs:** the dashboard reads recent runs for public repositories from GitHub's API without a hosted backend or access token.
 
 ## How to use
 
@@ -28,7 +28,7 @@ The script validates Compose, builds the images, starts the services, waits for 
 In the dashboard:
 
 1. Review the four pipeline stages and quality checks.
-2. Enter your GitHub `owner/repository` and select **Save** to add a shortcut to its Actions runs.
+2. Enter your public GitHub `owner/repository` and select **Save** to view its latest Actions runs. Use **Refresh** to reload them.
 3. Use **Copy command** in the local deployment card to copy the PowerShell deployment command.
 
 To start the stack without the helper script, run:
@@ -53,15 +53,7 @@ Set `FRONTEND_PORT` in `.env` to use a different local port.
 
 The AutoDeploy workflow can publish the static frontend to GitHub Pages whenever changes are pushed to `main`. In the repository, open **Settings → Pages**, set **Source** to **GitHub Actions**, and push to `main`. The deployment will appear in the **Actions** tab. If Pages was enabled after an earlier run failed, use **Actions → AutoDeploy CI/CD → Run workflow** and select `main` to deploy without another code change.
 
-The project site URL is <https://thilankalhara.github.io/DevTask-Docker-Edition/>. GitHub Pages hosts only the static dashboard; it does not run the Node.js API or Docker containers. To show the API as healthy on Pages, host the backend on a service that supports Node.js or Docker, and set its `CORS_ORIGIN` environment variable to `https://thilankalhara.github.io`.
-
-Then add a repository Actions variable named `VITE_API_BASE_URL` under **Settings → Secrets and variables → Actions → Variables**. Set it to the backend's HTTPS base URL (for example, `https://your-api-host.example`, without a trailing slash), then rerun the `AutoDeploy CI/CD` workflow on `main` or push a change. The workflow embeds this public URL in the Pages build. Do not put credentials in this variable.
-
-#### Deploy the API on Render
-
-The root `render.yaml` defines a free Docker web service for the API. Push the project to GitHub, then in Render choose **New → Blueprint** and select this repository. Review and create the service, then wait for its `/api/health` check to pass. Copy the service's HTTPS URL into the `VITE_API_BASE_URL` Actions variable described above, and redeploy Pages.
-
-Render's free web services spin down after 15 minutes without traffic, so the first API check after inactivity can take about a minute. The dashboard may briefly show the API as unavailable while the service wakes.
+The project site URL is <https://thilankalhara.github.io/DevTask-Docker-Edition/>. GitHub Pages serves the static dashboard; the dashboard uses GitHub's public API to show recent workflow runs for public repositories. No API server, token, or payment card is needed for this feature. The health indicator is shown only when the app is running locally with Docker Compose.
 
 ### Enable GitHub Actions and image publishing
 

@@ -6,7 +6,6 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
-      CORS_ORIGIN: ${CORS_ORIGIN:-https://thilankalhara.github.io}
     expose:
       - "3000"
     networks:

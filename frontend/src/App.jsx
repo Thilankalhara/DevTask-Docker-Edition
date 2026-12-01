@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react';
 
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
-
 const stages = [
   {
     number: '01',
@@ -56,15 +54,22 @@ export default function App() {
   const [apiStatus, setApiStatus] = useState('checking');
   const [repository, setRepository] = useState(() => localStorage.getItem('autodeploy.repository') || '');
   const [repositoryInput, setRepositoryInput] = useState(repository);
+  const [workflowRuns, setWorkflowRuns] = useState([]);
+  const [workflowRunsLoading, setWorkflowRunsLoading] = useState(false);
+  const [workflowRunsError, setWorkflowRunsError] = useState('');
+  const [workflowRefresh, setWorkflowRefresh] = useState(0);
   const [notice, setNotice] = useState('');
   const [noticeError, setNoticeError] = useState(false);
+  const isLocalEnvironment = ['localhost', '127.0.0.1'].includes(window.location.hostname);
 
   useEffect(() => {
+    if (!isLocalEnvironment) return undefined;
+
     let active = true;
 
     async function checkApi() {
       try {
-        const response = await fetch(`${apiBaseUrl}/api/health`);
+        const response = await fetch('/api/health');
         if (!response.ok) throw new Error(`API returned ${response.status}`);
         const health = await response.json();
         if (health.status !== 'ok') throw new Error('API reported an unhealthy status');
@@ -80,7 +85,52 @@ export default function App() {
       active = false;
       window.clearInterval(timer);
     };
-  }, []);
+  }, [isLocalEnvironment]);
+
+  useEffect(() => {
+    if (!repository) {
+      setWorkflowRuns([]);
+      setWorkflowRunsLoading(false);
+      setWorkflowRunsError('');
+      return undefined;
+    }
+
+    let active = true;
+    const [owner, name] = repository.split('/');
+
+    async function loadWorkflowRuns() {
+      setWorkflowRuns([]);
+      setWorkflowRunsLoading(true);
+      setWorkflowRunsError('');
+
+      try {
+        const response = await fetch(
+          `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/actions/runs?per_page=5`,
+        );
+        if (!response.ok) {
+          if (response.status === 404) throw new Error('Repository not found or it is private.');
+          if (response.status === 403) throw new Error('GitHub API rate limit reached. Try again later.');
+          throw new Error(`GitHub API returned ${response.status}.`);
+        }
+
+        const data = await response.json();
+        if (!Array.isArray(data.workflow_runs)) throw new Error('GitHub API returned an invalid workflow run list.');
+        if (active) setWorkflowRuns(data.workflow_runs);
+      } catch (error) {
+        if (active) {
+          setWorkflowRuns([]);
+          setWorkflowRunsError(error.message);
+        }
+      } finally {
+        if (active) setWorkflowRunsLoading(false);
+      }
+    }
+
+    loadWorkflowRuns();
+    return () => {
+      active = false;
+    };
+  }, [repository, workflowRefresh]);
 
   async function copyDeployCommand() {
     try {
@@ -105,6 +155,7 @@ export default function App() {
     try {
       localStorage.setItem('autodeploy.repository', value);
       setRepository(value);
+      setWorkflowRefresh((refresh) => refresh + 1);
       setNotice('Repository saved in this browser.');
       setNoticeError(false);
     } catch (error) {
@@ -115,8 +166,8 @@ export default function App() {
 
   const apiLabel = {
     checking: 'Checking API',
-    online: 'API healthy',
-    offline: 'API unavailable',
+    online: 'Local API healthy',
+    offline: 'Local API unavailable',
   }[apiStatus];
 
   return (
@@ -126,10 +177,12 @@ export default function App() {
           <span className="brand-mark"><Icon name="pulse" size={19} /></span>
           <span>auto<span className="brand-light">deploy</span></span>
         </a>
-        <div className={`connection-pill connection-${apiStatus}`}>
-          <span className="connection-dot" />
-          {apiLabel}
-        </div>
+        {isLocalEnvironment && (
+          <div className={`connection-pill connection-${apiStatus}`}>
+            <span className="connection-dot" />
+            {apiLabel}
+          </div>
+        )}
       </header>
 
       <section className="hero">
@@ -243,15 +296,48 @@ export default function App() {
           </div>
           <p className="connect-copy">
             {repository
-              ? `Actions link is set to ${repository}. Push the project to GitHub to see real workflow runs.`
-              : 'Save your GitHub owner/repository to open its real Actions runs from this dashboard.'}
+              ? `Showing public Actions runs for ${repository}.`
+              : 'Save a public GitHub owner/repository to see its latest Actions runs here.'}
           </p>
           <form className="repository-form" onSubmit={saveRepository}>
             <label className="visually-hidden" htmlFor="repository">GitHub repository</label>
             <input id="repository" onChange={(event) => setRepositoryInput(event.target.value)} placeholder="owner/repository" value={repositoryInput} />
             <button type="submit">{repository ? 'Update' : 'Save'}</button>
           </form>
-          {repository && <a className="actions-link" href={`https://github.com/${repository}/actions`} rel="noreferrer" target="_blank">Open workflow runs <Icon name="arrow" size={14} /></a>}
+          {repository && (
+            <>
+              <a className="actions-link" href={`https://github.com/${repository}/actions`} rel="noreferrer" target="_blank">Open workflow runs <Icon name="arrow" size={14} /></a>
+              <div className="workflow-runs">
+                <div className="workflow-runs-heading">
+                  <strong>Latest runs</strong>
+                  <button disabled={workflowRunsLoading} onClick={() => setWorkflowRefresh((refresh) => refresh + 1)} type="button">Refresh</button>
+                </div>
+                {workflowRunsLoading && <p className="workflow-runs-message" role="status">Loading workflow runs…</p>}
+                {workflowRunsError && <p className="workflow-runs-message workflow-runs-error" role="alert">{workflowRunsError}</p>}
+                {!workflowRunsLoading && !workflowRunsError && workflowRuns.length === 0 && (
+                  <p className="workflow-runs-message">No workflow runs found.</p>
+                )}
+                {!workflowRunsError && workflowRuns.length > 0 && (
+                  <ul className="workflow-run-list">
+                    {workflowRuns.map((run) => {
+                      const status = (run.status === 'completed' ? run.conclusion : run.status) || 'unknown';
+                      const statusClass = status.replace(/_/g, '-');
+
+                      return (
+                        <li key={run.id}>
+                          <a className="workflow-run" href={run.html_url} rel="noreferrer" target="_blank">
+                            <span className={`workflow-run-status status-${statusClass}`}>{status}</span>
+                            <span className="workflow-run-title">{run.display_title || run.name}</span>
+                            <span className="workflow-run-meta">{run.head_branch} · {new Date(run.created_at).toLocaleString()}</span>
+                          </a>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            </>
+          )}
         </section>
       </div>
 
