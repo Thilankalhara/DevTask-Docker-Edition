@@ -119,7 +119,7 @@ export default function App() {
   return (
     <main className="dashboard">
       <header className="topbar">
-        <a aria-label="AutoDeploy dashboard" className="brand" href="/">
+        <a aria-label="AutoDeploy dashboard" className="brand" href={import.meta.env.BASE_URL}>
           <span className="brand-mark"><Icon name="pulse" size={19} /></span>
           <span>auto<span className="brand-light">deploy</span></span>
         </a>
