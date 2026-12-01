@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300" role="img" aria-labelledby="title description">
+  <title id="title">From Dockerfile to running container</title>
+  <desc id="description">Write a Dockerfile, build it into an image, then start a container from that image. Compose can start several connected containers.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#101a30"/>
+      <stop offset="1" stop-color="#172943"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#68d5c1"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; fill: #eef5ff; }
+      .muted { fill: #b7c8df; }
+      .card { fill: #1d304b; stroke: #39516f; stroke-width: 1.5; }
+      .step { fill: #68d5c1; font-size: 13px; font-weight: 700; letter-spacing: 1.2px; }
+      .heading { font-size: 21px; font-weight: 700; }
+      .detail { font-size: 14px; }
+      .arrow { fill: none; stroke: #68d5c1; stroke-width: 3; marker-end: url(#arrow); }
+      .code { fill: #102238; stroke: #37516e; stroke-width: 1; }
+      .codeText { fill: #b9f4e8; font: 13px Consolas, "Courier New", monospace; }
+    </style>
+  </defs>
+  <rect width="960" height="300" rx="22" fill="url(#background)"/>
+  <text x="40" y="46" class="step">THE DOCKER WORKFLOW</text>
+  <text x="40" y="74" class="muted detail">A recipe becomes a reusable image; running that image creates a container.</text>
+
+  <rect x="40" y="105" width="194" height="132" rx="14" class="card"/>
+  <text x="60" y="132" class="step">1 · DEFINE</text>
+  <text x="60" y="161" class="heading">Dockerfile</text>
+  <text x="60" y="187" class="detail muted">Instructions + app files</text>
+  <text x="60" y="211" class="detail muted">describe how to build.</text>
+
+  <path d="M244 171h51" class="arrow"/>
+  <text x="248" y="151" class="detail muted">docker build</text>
+
+  <rect x="306" y="105" width="194" height="132" rx="14" class="card"/>
+  <text x="326" y="132" class="step">2 · BUILD</text>
+  <text x="326" y="161" class="heading">Image</text>
+  <text x="326" y="187" class="detail muted">A packaged, reusable</text>
+  <text x="326" y="211" class="detail muted">application template.</text>
+
+  <path d="M510 171h51" class="arrow"/>
+  <text x="514" y="151" class="detail muted">docker run</text>
+
+  <rect x="572" y="105" width="194" height="132" rx="14" class="card"/>
+  <text x="592" y="132" class="step">3 · START</text>
+  <text x="592" y="161" class="heading">Container</text>
+  <text x="592" y="187" class="detail muted">An isolated running</text>
+  <text x="592" y="211" class="detail muted">instance of the image.</text>
+
+  <path d="M776 171h51" class="arrow"/>
+  <text x="780" y="151" class="detail muted">optional</text>
+
+  <rect x="838" y="105" width="82" height="132" rx="14" class="card"/>
+  <text x="853" y="132" class="step">SHARE</text>
+  <text x="853" y="164" class="detail">Push to</text>
+  <text x="853" y="185" class="detail">a registry</text>
+  <text x="853" y="211" class="detail muted">to reuse.</text>
+
+  <rect x="40" y="253" width="880" height="28" rx="8" class="code"/>
+  <text x="58" y="272" class="codeText">In this project: docker compose up --build creates images and starts both services.</text>
+</svg>

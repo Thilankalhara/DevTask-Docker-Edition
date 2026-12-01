@@ -1,0 +1,174 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: microstack
+      POSTGRES_USER: microstack
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-microstack_local_only}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - private
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:-microstack_redis_local_only}"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-microstack_redis_local_only}
+    volumes:
+      - redis_data:/data
+    networks:
+      - private
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$${REDIS_PASSWORD}\" ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  otel-lgtm:
+    image: grafana/otel-lgtm:0.11.0
+    ports:
+      - "3001:3000"
+    volumes:
+      - observability_data:/data
+    networks:
+      - private
+    restart: unless-stopped
+
+  auth:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: auth
+    environment:
+      PORT: 8080
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: microstack
+      DB_USER: microstack
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-microstack_local_only}
+      JWT_SECRET: ${JWT_SECRET:-microstack_jwt_local_only_change_me}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-lgtm:4318
+      OTEL_SERVICE_NAME: auth-service
+    expose: ["8080"]
+    networks: [private]
+    depends_on:
+      db:
+        condition: service_healthy
+      otel-lgtm:
+        condition: service_started
+    restart: unless-stopped
+
+  catalog:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: catalog
+    environment:
+      PORT: 8080
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: microstack
+      DB_USER: microstack
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-microstack_local_only}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-microstack_redis_local_only}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-microstack_internal_local_only}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-lgtm:4318
+      OTEL_SERVICE_NAME: catalog-service
+    expose: ["8080"]
+    networks: [private]
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      otel-lgtm:
+        condition: service_started
+    restart: unless-stopped
+
+  orders:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: orders
+    environment:
+      PORT: 8080
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: microstack
+      DB_USER: microstack
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-microstack_local_only}
+      JWT_SECRET: ${JWT_SECRET:-microstack_jwt_local_only_change_me}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-microstack_internal_local_only}
+      CATALOG_SERVICE_URL: http://catalog:8080
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-lgtm:4318
+      OTEL_SERVICE_NAME: orders-service
+    expose: ["8080"]
+    networks: [private]
+    depends_on:
+      db:
+        condition: service_healthy
+      catalog:
+        condition: service_healthy
+      otel-lgtm:
+        condition: service_started
+    restart: unless-stopped
+
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: gateway
+    environment:
+      PORT: 8080
+      AUTH_SERVICE_URL: http://auth:8080
+      CATALOG_SERVICE_URL: http://catalog:8080
+      ORDERS_SERVICE_URL: http://orders:8080
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-lgtm:4318
+      OTEL_SERVICE_NAME: api-gateway
+    expose: ["8080"]
+    networks: [private]
+    depends_on:
+      auth:
+        condition: service_healthy
+      catalog:
+        condition: service_healthy
+      orders:
+        condition: service_healthy
+      otel-lgtm:
+        condition: service_started
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    ports:
+      - "8090:8080"
+    networks: [private]
+    depends_on:
+      gateway:
+        condition: service_healthy
+    restart: unless-stopped
+
+networks:
+  private:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
+  observability_data:

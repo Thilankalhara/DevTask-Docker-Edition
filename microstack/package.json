@@ -1,0 +1,16 @@
+{
+  "name": "microstack",
+  "private": true,
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/*",
+    "services/*"
+  ],
+  "scripts": {
+    "test": "npm run test --workspace @microstack/shared",
+    "check": "node --check packages/shared/src/auth.js && node --check packages/shared/src/db.js && node --check packages/shared/src/instrumentation.js && node --check packages/shared/src/telemetry.js && node --check services/auth/src/index.js && node --check services/catalog/src/index.js && node --check services/orders/src/index.js && node --check services/gateway/src/index.js && node --check web/app.js"
+  }
+}

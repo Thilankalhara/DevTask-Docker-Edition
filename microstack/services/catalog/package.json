@@ -1,0 +1,13 @@
+{
+  "name": "@microstack/catalog",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "@microstack/shared": "*",
+    "express": "^5.1.0",
+    "helmet": "^8.1.0",
+    "pg": "^8.16.3",
+    "redis": "^5.8.2"
+  }
+}

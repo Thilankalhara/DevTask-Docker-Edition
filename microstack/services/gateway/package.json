@@ -1,0 +1,11 @@
+{
+  "name": "@microstack/gateway",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "@microstack/shared": "*",
+    "express": "^5.1.0",
+    "helmet": "^8.1.0"
+  }
+}
