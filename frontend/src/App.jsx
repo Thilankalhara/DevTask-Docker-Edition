@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react';
+
+const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+
 const stages = [
   {
     number: '01',
@@ -61,7 +64,7 @@ export default function App() {
 
     async function checkApi() {
       try {
-        const response = await fetch('/api/health');
+        const response = await fetch(`${apiBaseUrl}/api/health`);
         if (!response.ok) throw new Error(`API returned ${response.status}`);
         const health = await response.json();
         if (health.status !== 'ok') throw new Error('API reported an unhealthy status');
@@ -112,8 +115,8 @@ export default function App() {
 
   const apiLabel = {
     checking: 'Checking API',
-    online: 'Local API healthy',
-    offline: 'Local API unavailable',
+    online: 'API healthy',
+    offline: 'API unavailable',
   }[apiStatus];
 
   return (

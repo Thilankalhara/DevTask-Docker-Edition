@@ -23,7 +23,7 @@ Install and start Docker Desktop, then run this from the project folder in Power
 .\scripts\deploy.ps1
 ```
 
-The script validates Compose, builds the images, starts the services, waits for their health checks, and verifies the API. Open [http://localhost:8080](http://localhost:8080). The green **Local API healthy** indicator confirms the dashboard can reach its backend.
+The script validates Compose, builds the images, starts the services, waits for their health checks, and verifies the API. Open [http://localhost:8080](http://localhost:8080). The green **API healthy** indicator confirms the dashboard can reach its backend.
 
 In the dashboard:
 
@@ -53,7 +53,15 @@ Set `FRONTEND_PORT` in `.env` to use a different local port.
 
 The AutoDeploy workflow can publish the static frontend to GitHub Pages whenever changes are pushed to `main`. In the repository, open **Settings → Pages**, set **Source** to **GitHub Actions**, and push to `main`. The deployment will appear in the **Actions** tab. If Pages was enabled after an earlier run failed, use **Actions → AutoDeploy CI/CD → Run workflow** and select `main` to deploy without another code change.
 
-The project site URL is <https://thilankalhara.github.io/DevTask-Docker-Edition/>. GitHub Pages hosts only the static dashboard; it does not run the Node.js API or Docker containers. The API health indicator will therefore be unavailable on Pages. Run the full application locally with Docker Compose, or host the backend separately if you need the API online.
+The project site URL is <https://thilankalhara.github.io/DevTask-Docker-Edition/>. GitHub Pages hosts only the static dashboard; it does not run the Node.js API or Docker containers. To show the API as healthy on Pages, host the backend on a service that supports Node.js or Docker, and set its `CORS_ORIGIN` environment variable to `https://thilankalhara.github.io`.
+
+Then add a repository Actions variable named `VITE_API_BASE_URL` under **Settings → Secrets and variables → Actions → Variables**. Set it to the backend's HTTPS base URL (for example, `https://your-api-host.example`, without a trailing slash), then rerun the `AutoDeploy CI/CD` workflow on `main` or push a change. The workflow embeds this public URL in the Pages build. Do not put credentials in this variable.
+
+#### Deploy the API on Render
+
+The root `render.yaml` defines a free Docker web service for the API. Push the project to GitHub, then in Render choose **New → Blueprint** and select this repository. Review and create the service, then wait for its `/api/health` check to pass. Copy the service's HTTPS URL into the `VITE_API_BASE_URL` Actions variable described above, and redeploy Pages.
+
+Render's free web services spin down after 15 minutes without traffic, so the first API check after inactivity can take about a minute. The dashboard may briefly show the API as unavailable while the service wakes.
 
 ### Enable GitHub Actions and image publishing
 
